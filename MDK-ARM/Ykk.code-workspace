@@ -1,0 +1,14 @@
+{
+    "folders": [
+        {
+            "path": "."
+        }
+    ],
+    "settings": {
+        "python.analysis.stubPath": "C:\\Users\\yukun\\.kendryte\\k230_canmv_pylance\\1ea41a763772a950\\typings",
+        "python.analysis.extraPaths": [
+            "C:\\Users\\yukun\\.kendryte\\k230_canmv_stubs\\957229d3e7a7d98c6e572b342c4210ec7241fd34"
+        ]
+    },
+    "extensions": {}
+}

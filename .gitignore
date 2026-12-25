@@ -1,0 +1,10 @@
+/毕设论文/
+
+# Keil build output and local debug settings
+/MDK-ARM/Ykk/
+/MDK-ARM/*.lst
+/MDK-ARM/*.uvguix.*
+/MDK-ARM/JLinkLog.txt
+/MDK-ARM/JLinkSettings.ini
+/MDK-ARM/.vscode/*.log
+/MDK-ARM/.vscode/*.log.lock

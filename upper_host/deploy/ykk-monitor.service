@@ -1,0 +1,20 @@
+[Unit]
+Description=Ykk STM32 motor monitor
+After=network.target
+
+[Service]
+Type=simple
+User=ykk-monitor
+SupplementaryGroups=dialout
+WorkingDirectory=/opt/ykk-upper-host
+StateDirectory=ykk-monitor
+Environment=RS485_PORT=/dev/ttyUSB0
+EnvironmentFile=-/etc/default/ykk-monitor
+ExecStart=/opt/ykk-upper-host/.venv/bin/python /opt/ykk-upper-host/app.py --serial ${RS485_PORT} --host 0.0.0.0 --db /var/lib/ykk-monitor/monitor.sqlite3
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGINT
+TimeoutStopSec=8
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0c1420">
+    <title>直流电机监控</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <script defer src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="shell header-inner">
+            <div class="identity">
+                <span class="brand-icon" aria-hidden="true"></span>
+                <h1>直流电机监控</h1>
+            </div>
+            <div class="connection-info">
+                <span id="source-mode" class="tag mode" hidden></span>
+                <span id="connection" class="tag dot" data-state="waiting" role="status">等待通信</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="shell main-content">
+        <section aria-labelledby="live-title">
+            <div class="section-heading">
+                <div class="live-title">
+                    <h2 id="live-title">实时监控</h2>
+                    <span id="motor-state" class="tag dot" data-state="waiting">未知状态</span>
+                </div>
+                <div class="sample-time">最近采样 <time id="sample-time">—</time></div>
+            </div>
+            <p id="connection-detail" class="notice" role="status" hidden></p>
+
+            <div class="metric-grid" id="metrics">
+                <article class="panel metric metric-speed">
+                    <h3>实际转速</h3>
+                    <p class="metric-value"><span id="speed-cps">—</span><span class="unit">计数/秒</span></p>
+                    <p class="metric-detail">目标 <span id="target-cps">—</span>　·　占空比 <span id="duty-pct">—</span></p>
+                </article>
+                <article class="panel metric">
+                    <h3>电压</h3>
+                    <p class="metric-value"><span id="voltage-v">—</span><span class="unit">V</span></p>
+                </article>
+                <article class="panel metric">
+                    <h3>电流</h3>
+                    <p class="metric-value"><span id="current-a">—</span><span class="unit">A</span></p>
+                </article>
+                <article class="panel metric">
+                    <h3>估算功率</h3>
+                    <p class="metric-value"><span id="power-w">—</span><span class="unit">W</span></p>
+                    <p class="metric-detail">电压 × 电流</p>
+                </article>
+            </div>
+        </section>
+
+        <div class="dashboard-grid">
+            <section class="panel chart-panel" aria-labelledby="history-title">
+                <div class="panel-heading">
+                    <h2 id="history-title">历史趋势</h2>
+                    <label class="range-field">
+                        <span class="visually-hidden">历史时间范围</span>
+                        <select id="history-window">
+                            <option value="5">最近 5 分钟</option>
+                            <option value="15" selected>最近 15 分钟</option>
+                            <option value="60">最近 1 小时</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="chart-options" id="chart-options" role="group" aria-label="趋势参数">
+                    <button type="button" data-chart="speed" aria-pressed="true">转速</button>
+                    <button type="button" data-chart="current" aria-pressed="false">电流</button>
+                    <button type="button" data-chart="temperature" aria-pressed="false">温度</button>
+                    <button type="button" data-chart="vibration" aria-pressed="false">振动</button>
+                </div>
+                <div class="chart-area" id="chart-area">
+                    <canvas id="history-chart" aria-label="历史趋势折线图" role="img">浏览器需要支持画布才能显示历史趋势。</canvas>
+                    <p class="chart-message" id="chart-message" role="status">正在读取历史数据…</p>
+                    <output class="chart-tooltip" id="chart-tooltip" hidden></output>
+                </div>
+                <div class="chart-footer">
+                    <div class="legend" id="chart-legend" aria-label="曲线图例"></div>
+                    <p id="sample-count"></p>
+                </div>
+            </section>
+
+            <section class="panel control-panel" aria-labelledby="control-title">
+                <div class="panel-heading"><h2 id="control-title">电机控制</h2></div>
+                <dl class="status-list">
+                    <div><dt>故障</dt><dd id="fault-text">等待数据</dd></div>
+                    <div><dt>控制权限</dt><dd id="control-state">等待通信</dd></div>
+                </dl>
+                <form id="motor-form">
+                    <label for="target-input">目标转速 <span class="subtle">600–1200 计数/秒</span></label>
+                    <input id="target-input" type="number" inputmode="numeric" min="600" max="1200" step="1" value="900" required disabled>
+                    <div class="control-actions">
+                        <button class="button primary" id="run-motor" type="submit" disabled>启动</button>
+                        <button class="button stop" id="stop-motor" type="button" disabled>停止</button>
+                    </div>
+                    <button class="button secondary reset" id="reset-fault" type="button" disabled>清除普通故障</button>
+                </form>
+                <p id="command-result" class="command-result" role="status"></p>
+            </section>
+        </div>
+
+        <div class="detail-grid">
+            <section class="panel readings-panel" aria-labelledby="temperature-title">
+                <h2 id="temperature-title">双路温度</h2>
+                <dl class="readings">
+                    <div><dt>电机外壳</dt><dd><span id="motor-temp-c">—</span> <span class="unit">°C</span></dd></div>
+                    <div><dt>驱动模块</dt><dd><span id="driver-temp-c">—</span> <span class="unit">°C</span></dd></div>
+                </dl>
+            </section>
+            <section class="panel readings-panel" aria-labelledby="acceleration-title">
+                <div class="panel-heading"><h2 id="acceleration-title">加速度与振动</h2></div>
+                <dl class="readings">
+                    <div><dt>X 轴计数</dt><dd id="accel-x">—</dd></div>
+                    <div><dt>Y 轴计数</dt><dd id="accel-y">—</dd></div>
+                    <div><dt>Z 轴计数</dt><dd id="accel-z">—</dd></div>
+                    <div><dt>振动均方根</dt><dd><span id="vibration-rms">—</span> <span class="unit">g</span></dd></div>
+                    <div><dt>振动峰值</dt><dd><span id="vibration-peak">—</span> <span class="unit">g</span></dd></div>
+                </dl>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
